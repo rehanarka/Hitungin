@@ -59,7 +59,7 @@ export default function Register() {
         }
     }
 
-    function handleRegisterKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    function handleRegisterKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (event.key === "Enter") {
             event.preventDefault();
             void handleRegister();
@@ -97,7 +97,7 @@ export default function Register() {
                         <div className="h-px flex-1 bg-[#e0e3e5]" />
                     </div>
 
-                    <form onSubmit={handleRegister} onKeyDown={handleRegisterKeyDown}>
+                    <form onSubmit={handleRegister}>
                         <label htmlFor="name" className="mb-1 block text-sm font-medium text-[#191c1e]">
                             Nama
                         </label>
@@ -106,6 +106,7 @@ export default function Register() {
                             placeholder="Masukkan nama"
                             id="name"
                             onChange={(e) => setIsNama(e.target.value)}
+                            onKeyDown={handleRegisterKeyDown}
                             className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
 
@@ -117,6 +118,7 @@ export default function Register() {
                             placeholder="Masukkan email"
                             id="email"
                             onChange={(e) => setIsEmail(e.target.value)}
+                            onKeyDown={handleRegisterKeyDown}
                             className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
 
@@ -127,6 +129,7 @@ export default function Register() {
                             type="password"
                             id="password"
                             onChange={(e) => setIsPassword(e.target.value)}
+                            onKeyDown={handleRegisterKeyDown}
                             placeholder="Masukkan password"
                             className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
@@ -138,6 +141,7 @@ export default function Register() {
                             type="password"
                             id="confirm-password"
                             onChange={(e) => setIsConfirmPassword(e.target.value)}
+                            onKeyDown={handleRegisterKeyDown}
                             placeholder="Ulangi password"
                             className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />

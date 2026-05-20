@@ -15,9 +15,17 @@ export async function register(email:string, password:string, nama:string) {
         })
 
         if (error) {
+            if (error.message.toLowerCase().includes("already registered")) {
+                throw new Error("Email sudah terdaftar. Silakan login atau gunakan email lain.");
+            }
+
             throw new Error(
                 `[AUTH SIGNUP ERROR] ${error.message} | status: ${error.status ?? "unknown"} | code: ${error.code ?? "unknown"}`
             );
+        }
+
+        if (data.user && data.user.identities?.length === 0) {
+            throw new Error("Email sudah terdaftar atau sedang menunggu verifikasi. Silakan login atau cek inbox email kamu.");
         }
 
         return data;
