@@ -5,8 +5,7 @@ import Link from "next/link";
 import { FormEvent, KeyboardEvent, useState } from "react";
 import { login } from "@/services/auth/login";
 import { useRouter } from "next/navigation";
-import { eventNames } from "process";
-import { div } from "framer-motion/client";
+import { getBudgets } from "@/services/budget/budgets";
 
 function GoogleIcon() {
     return (
@@ -47,7 +46,20 @@ export default function Login() {
                 return;
             }
             await login(email, password);
-            router.push("/dashboard");
+            const supabase = createClient();
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user){
+                setErrorMessage("Login gagal. Tidak dapat mengambil informasi pengguna.");
+                return;
+            }
+            if (user){
+                const { data: budgets } = await getBudgets(user.id);
+                if (budgets && budgets.length > 0) {
+                    router.push("/dashboard");
+                } else {
+                    router.push("/dashboard/create");
+                }
+            }
         }
         catch (error) { if (error instanceof Error) {
                 setErrorMessage(error.message);

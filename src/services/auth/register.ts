@@ -24,8 +24,8 @@ export async function register(email:string, password:string, nama:string) {
             );
         }
 
-        if (data.user && data.user.identities?.length === 0) {
-            throw new Error("Email sudah terdaftar atau sedang menunggu verifikasi. Silakan login atau cek inbox email kamu.");
+        if (!data.user || data.user.identities?.length === 0) {
+            throw new Error("Email sudah terdaftar silahkan pakai email yang lain.");
         }
 
         return data;
