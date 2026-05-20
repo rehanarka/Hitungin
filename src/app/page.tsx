@@ -121,7 +121,7 @@ export default function Home() {
               Daftar
             </Link>
             <Link
-              href="/login"
+              href="/auth/login"
               className="rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:-translate-y-0.5 hover:bg-[#1a2b3c]"
             >
               Login
@@ -261,7 +261,7 @@ export default function Home() {
             </motion.div>
 
             <motion.div
-              className="-mt-4 rounded-2xl border border-[#b4c5ff] bg-[#eef3ff] p-4 pt-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]"
+              className="mt-4 rounded-2xl border border-[#b4c5ff] bg-[#eef3ff] p-4 pt-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: "easeOut", delay: 0.45 }}
