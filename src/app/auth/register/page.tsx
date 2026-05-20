@@ -1,4 +1,7 @@
+"use client";
+import { register } from "@/services/auth/register";
 import Link from "next/link";
+import { FormEvent, KeyboardEvent, useState } from "react";
 
 function GoogleIcon() {
     return (
@@ -24,6 +27,44 @@ function GoogleIcon() {
 }
 
 export default function Register() {
+    const [isEmail, setIsEmail] = useState("");
+    const [isPassword, setIsPassword] = useState("");
+    const [isNama, setIsNama] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+    const [isConfirmPassword, setIsConfirmPassword] = useState("");
+    
+    async function handleRegister(event?: FormEvent<HTMLFormElement>) {
+        event?.preventDefault();
+        try{
+            setErrorMessage("");
+            setSuccessMessage("");
+            if (!isEmail || !isPassword || !isNama || !isConfirmPassword){
+                setErrorMessage("Input tidak boleh kosong.")
+                return;
+            }
+            if (isPassword !== isConfirmPassword) {
+                setErrorMessage("Password dan konfirmasi password tidak cocok.");
+                return;
+            }
+
+            await register(isEmail, isPassword, isNama);
+            setSuccessMessage("Permintaan daftar berhasil diproses. Jika email belum terdaftar, cek inbox untuk verifikasi akun.");
+        }
+        catch (error) { if (error instanceof Error) {
+                setErrorMessage(error.message);
+            } else {
+                setErrorMessage("Pendaftaran gagal. Terjadi kesalahan yang tidak terduga.");
+            }
+        }
+    }
+
+    function handleRegisterKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            void handleRegister();
+        }
+    }
     return (
         <main className="min-h-screen overflow-hidden bg-[#f7f9fb] text-[#191c1e]">
             <div className="absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(circle_at_82%_18%,rgba(49,107,243,0.18),transparent_32%),linear-gradient(180deg,#ffffff_0%,#f7f9fb_78%)]" />
@@ -56,49 +97,71 @@ export default function Register() {
                         <div className="h-px flex-1 bg-[#e0e3e5]" />
                     </div>
 
-                    <label htmlFor="name" className="mb-1 block text-sm font-medium text-[#191c1e]">
-                        Nama
-                    </label>
-                    <input
-                        type="text"
-                        placeholder="Masukkan nama"
-                        id="name"
-                        className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
+                    <form onSubmit={handleRegister} onKeyDown={handleRegisterKeyDown}>
+                        <label htmlFor="name" className="mb-1 block text-sm font-medium text-[#191c1e]">
+                            Nama
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="Masukkan nama"
+                            id="name"
+                            onChange={(e) => setIsNama(e.target.value)}
+                            className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
 
-                    <label htmlFor="email" className="mb-1 mt-3 block text-sm font-medium text-[#191c1e]">
-                        Email
-                    </label>
-                    <input
-                        type="email"
-                        placeholder="Masukkan email"
-                        id="email"
-                        className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
+                        <label htmlFor="email" className="mb-1 mt-3 block text-sm font-medium text-[#191c1e]">
+                            Email
+                        </label>
+                        <input
+                            type="email"
+                            placeholder="Masukkan email"
+                            id="email"
+                            onChange={(e) => setIsEmail(e.target.value)}
+                            className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
 
-                    <label htmlFor="password" className="mb-1 mt-3 block text-sm font-medium text-[#191c1e]">
-                        Password
-                    </label>
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Masukkan password"
-                        className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
+                        <label htmlFor="password" className="mb-1 mt-3 block text-sm font-medium text-[#191c1e]">
+                            Password
+                        </label>
+                        <input
+                            type="password"
+                            id="password"
+                            onChange={(e) => setIsPassword(e.target.value)}
+                            placeholder="Masukkan password"
+                            className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
 
-                    <label htmlFor="confirm-password" className="mb-1 mt-3 block text-sm font-medium text-[#191c1e]">
-                        Konfirmasi Password
-                    </label>
-                    <input
-                        type="password"
-                        id="confirm-password"
-                        placeholder="Ulangi password"
-                        className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
+                        <label htmlFor="confirm-password" className="mb-1 mt-3 block text-sm font-medium text-[#191c1e]">
+                            Konfirmasi Password
+                        </label>
+                        <input
+                            type="password"
+                            id="confirm-password"
+                            onChange={(e) => setIsConfirmPassword(e.target.value)}
+                            placeholder="Ulangi password"
+                            className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
 
-                    <button className="mt-4 w-full rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:-translate-y-0.5 hover:cursor-pointer hover:bg-[#1a2b3c]">
-                        Daftar
-                    </button>
+                        <button type="submit" className="mt-4 w-full rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:-translate-y-0.5 hover:cursor-pointer hover:bg-[#1a2b3c]">
+                            Daftar
+                        </button>
+                    </form>
+
+                    {errorMessage ? (
+                        <div className="flex justify-center">
+                            <p className="mt-4 w-fit rounded-lg border border-[#ffdad6] bg-[#fff5f3] px-3 py-2 text-center text-xs font-medium leading-5 text-[#93000a]">
+                                {errorMessage}
+                            </p>
+                        </div>
+                    ) : null}
+
+                    {successMessage ? (
+                        <div className="flex justify-center">
+                            <p className="mt-4 w-fit rounded-lg border border-[#99e6c8] bg-[#eefcf6] px-3 py-2 text-center text-xs font-medium leading-5 text-[#065f46]">
+                                {successMessage}
+                            </p>
+                        </div>
+                    ) : null}
 
                     <p className="mt-4 text-center text-sm text-[#6b7280]">
                         Sudah punya akun?{" "}

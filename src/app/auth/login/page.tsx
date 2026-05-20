@@ -2,7 +2,7 @@
 
 import { createClient } from "@/app/lib/supabase/client";
 import Link from "next/link";
-import { useState } from "react";
+import { FormEvent, KeyboardEvent, useState } from "react";
 import { login } from "@/services/auth/login";
 import { useRouter } from "next/navigation";
 import { eventNames } from "process";
@@ -38,7 +38,8 @@ export default function Login() {
     const [password, setPassword] = useState("");
     const router = useRouter();
 
-    async function handleLogin(){
+    async function handleLogin(event?: FormEvent<HTMLFormElement>){
+        event?.preventDefault();
         try {
             setErrorMessage("");
             if (!email || !password) {
@@ -53,6 +54,13 @@ export default function Login() {
             } else {
                 setErrorMessage("Login gagal. Terjadi kesalahan yang tidak terduga.");
             }
+        }
+    }
+
+    function handleLoginKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            void handleLogin();
         }
     }
     
@@ -103,20 +111,22 @@ export default function Login() {
                         </div>
 
 
-                        <label htmlFor="email" className="block text-sm font-medium text-[#191c1e] mb-1">Email</label>
-                        <input type="email" onChange={(e) => setEmail(e.target.value)} placeholder="Masukkan email" id="email" className="bg-white w-full p-2 text-sm rounded-md border border-[#b4c5ff] focus:ring-1 focus:ring-blue-500 focus:outline-none" />
-                        <label htmlFor="password" className=" text-sm font-medium text-[#191c1e] mt-3 mb-1">Password</label>
-                        <input type="password" onChange={(e) => setPassword(e.target.value)} id="password" placeholder="Masukkan password" className="bg-white w-full p-2 text-sm rounded-md border border-[#b4c5ff] focus:ring-1 focus:ring-blue-500 focus:outline-none" />
-                    <div className="flex mt-3 items-center justify-between">
-                            <div className="flex gap-1">
-                                <input type="checkbox" />
-                                <span className="text-[#6b7280] text-sm">Ingat saya</span>
+                        <form onSubmit={handleLogin} onKeyDown={handleLoginKeyDown}>
+                            <label htmlFor="email" className="block text-sm font-medium text-[#191c1e] mb-1">Email</label>
+                            <input type="email" onChange={(e) => setEmail(e.target.value)} placeholder="Masukkan email" id="email" className="bg-white w-full p-2 text-sm rounded-md border border-[#b4c5ff] focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                            <label htmlFor="password" className=" text-sm font-medium text-[#191c1e] mt-3 mb-1">Password</label>
+                            <input type="password" onChange={(e) => setPassword(e.target.value)} id="password" placeholder="Masukkan password" className="bg-white w-full p-2 text-sm rounded-md border border-[#b4c5ff] focus:ring-1 focus:ring-blue-500 focus:outline-none" />
+                            <div className="flex mt-3 items-center justify-between">
+                                <div className="flex gap-1">
+                                    <input type="checkbox" />
+                                    <span className="text-[#6b7280] text-sm">Ingat saya</span>
+                                </div>
+                                <Link href="/forgot-password" className=" text-sm text-blue-500 hover:underline">
+                                    Lupa Password?
+                                </Link>
                             </div>
-                            <Link href="/forgot-password" className=" text-sm text-blue-500 hover:underline">
-                                Lupa Password?
-                            </Link>
-                        </div>
-                        <button onClick={handleLogin} className="w-full mt-4 rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:-translate-y-0.5 hover:bg-[#1a2b3c] hover:cursor-pointer">Login</button>
+                            <button type="submit" className="w-full mt-4 rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:-translate-y-0.5 hover:bg-[#1a2b3c] hover:cursor-pointer">Login</button>
+                        </form>
                         {errorMessage ? (
                             <div className="flex  justify-center">
                                 <p className="mb-4 text-center mt-4 w-fit  rounded-lg border border-[#ffdad6] bg-[#fff5f3] px-3 py-2 text-sm font-medium text-[#93000a]">
