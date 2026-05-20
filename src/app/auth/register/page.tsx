@@ -1,5 +1,6 @@
 "use client";
 import { register } from "@/services/auth/register";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { FormEvent, KeyboardEvent, useState } from "react";
 
@@ -25,6 +26,11 @@ function GoogleIcon() {
         </svg>
     );
 }
+
+const fadeUp = {
+    hidden: { opacity: 0, y: 18 },
+    show: { opacity: 1, y: 0 },
+};
 
 export default function Register() {
     const [isEmail, setIsEmail] = useState("");
@@ -69,25 +75,27 @@ export default function Register() {
         <main className="min-h-screen overflow-hidden bg-[#f7f9fb] text-[#191c1e]">
             <div className="absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(circle_at_82%_18%,rgba(49,107,243,0.18),transparent_32%),linear-gradient(180deg,#ffffff_0%,#f7f9fb_78%)]" />
             <section className="flex min-h-screen items-center justify-center px-5 py-6">
-                <div className="w-full max-w-[400px]">
-                <div className="flex justify-center">
+                <motion.div className="w-full max-w-[400px]" initial="hidden" animate="show" transition={{ staggerChildren: 0.08 }}>
+                <motion.div className="flex justify-center" variants={fadeUp} transition={{ duration: 0.5, ease: "easeOut" }}>
                     <p className="grid size-14 place-items-center rounded-xl bg-[#041627] text-2xl font-bold text-white shadow-[0_10px_20px_rgba(4,22,39,0.18)]">
                         H
                     </p>
-                </div>
-                <h1 className="mt-2 text-center text-3xl font-semibold">Hitungin</h1>
-                <p className="mt-2 text-center text-[#6b7280]">
+                </motion.div>
+                <motion.h1 className="mt-2 text-center text-3xl font-semibold" variants={fadeUp} transition={{ duration: 0.5, ease: "easeOut" }}>Hitungin</motion.h1>
+                <motion.p className="mt-2 text-center text-[#6b7280]" variants={fadeUp} transition={{ duration: 0.5, ease: "easeOut" }}>
                     Buat akun untuk mulai mengatur uang harianmu.
-                </p>
+                </motion.p>
 
-                <div className="mt-6 rounded-2xl border border-[#b4c5ff] bg-white p-5 shadow-[0_18px_42px_rgba(4,22,39,0.08),inset_0_1px_0_rgba(255,255,255,0.7)] sm:p-6">
-                    <button
+                <motion.div className="mt-6 rounded-2xl border border-[#b4c5ff] bg-white p-5 shadow-[0_18px_42px_rgba(4,22,39,0.08),inset_0_1px_0_rgba(255,255,255,0.7)] sm:p-6" variants={fadeUp} transition={{ duration: 0.55, ease: "easeOut" }}>
+                    <motion.button
                         type="button"
                         className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#e0e3e5] bg-white px-4 py-2.5 text-sm font-semibold text-[#191c1e] shadow-[0_4px_12px_rgba(4,22,39,0.04)] transition hover:-translate-y-0.5 hover:border-[#b4c5ff] hover:bg-[#f7f9fb]"
+                        whileHover={{ y: -2, scale: 1.01 }}
+                        whileTap={{ scale: 0.98 }}
                     >
                         <GoogleIcon />
                         Daftar dengan Google
-                    </button>
+                    </motion.button>
 
                     <div className="my-4 flex items-center gap-3">
                         <div className="h-px flex-1 bg-[#e0e3e5]" />
@@ -146,25 +154,25 @@ export default function Register() {
                             className="w-full rounded-md border border-[#b4c5ff] bg-white p-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
 
-                        <button type="submit" className="mt-4 w-full rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:-translate-y-0.5 hover:cursor-pointer hover:bg-[#1a2b3c]">
+                        <motion.button type="submit" className="mt-4 w-full rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:cursor-pointer hover:bg-[#1a2b3c]" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                             Daftar
-                        </button>
+                        </motion.button>
                     </form>
 
                     {errorMessage ? (
-                        <div className="flex justify-center">
+                        <motion.div className="flex justify-center" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
                             <p className="mt-4 w-fit rounded-lg border border-[#ffdad6] bg-[#fff5f3] px-3 py-2 text-center text-xs font-medium leading-5 text-[#93000a]">
                                 {errorMessage}
                             </p>
-                        </div>
+                        </motion.div>
                     ) : null}
 
                     {successMessage ? (
-                        <div className="flex justify-center">
+                        <motion.div className="flex justify-center" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
                             <p className="mt-4 w-fit rounded-lg border border-[#99e6c8] bg-[#eefcf6] px-3 py-2 text-center text-xs font-medium leading-5 text-[#065f46]">
                                 {successMessage}
                             </p>
-                        </div>
+                        </motion.div>
                     ) : null}
 
                     <p className="mt-4 text-center text-sm text-[#6b7280]">
@@ -173,8 +181,8 @@ export default function Register() {
                             Login
                         </Link>
                     </p>
-                </div>
-                </div>
+                </motion.div>
+                </motion.div>
             </section>
         </main>
     );

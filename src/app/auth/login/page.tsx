@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/app/lib/supabase/client";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { FormEvent, KeyboardEvent, useState } from "react";
 import { login } from "@/services/auth/login";
@@ -29,6 +30,11 @@ function GoogleIcon() {
         </svg>
     );
 }
+
+const fadeUp = {
+    hidden: { opacity: 0, y: 18 },
+    show: { opacity: 1, y: 0 },
+};
 
 export default function Login() {
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -98,23 +104,30 @@ export default function Login() {
         <main className="min-h-screen overflow-hidden bg-[#f7f9fb] text-[#191c1e]">
             <div className="absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(circle_at_82%_18%,rgba(49,107,243,0.18),transparent_32%),linear-gradient(180deg,#ffffff_0%,#f7f9fb_78%)]" />
             <section className="flex min-h-screen items-center justify-center px-5 py-6">
-                <div className="w-full max-w-[400px]">
-                    <div className="flex justify-center">
+                <motion.div
+                    className="w-full max-w-[400px]"
+                    initial="hidden"
+                    animate="show"
+                    transition={{ staggerChildren: 0.08 }}
+                >
+                    <motion.div className="flex justify-center" variants={fadeUp} transition={{ duration: 0.5, ease: "easeOut" }}>
                         <p className="grid size-14 place-items-center rounded-xl bg-[#041627] text-2xl font-bold text-white shadow-[0_10px_20px_rgba(4,22,39,0.18)]">H</p>
-                    </div>
-                    <h1 className="text-3xl text-center font-semibold mt-2">Hitungin</h1>
-                    <p className="text-center mt-2 text-[#6b7280]">Mulai perjalanan finansial yang tenang mulai hari ini.</p>
+                    </motion.div>
+                    <motion.h1 className="text-3xl text-center font-semibold mt-2" variants={fadeUp} transition={{ duration: 0.5, ease: "easeOut" }}>Hitungin</motion.h1>
+                    <motion.p className="text-center mt-2 text-[#6b7280]" variants={fadeUp} transition={{ duration: 0.5, ease: "easeOut" }}>Mulai perjalanan finansial yang tenang mulai hari ini.</motion.p>
                     
-                    <div className="mt-7 rounded-2xl border border-[#b4c5ff] bg-white p-5 shadow-[0_18px_42px_rgba(4,22,39,0.08),inset_0_1px_0_rgba(255,255,255,0.7)] sm:p-6">
-                        <button
+                    <motion.div className="mt-7 rounded-2xl border border-[#b4c5ff] bg-white p-5 shadow-[0_18px_42px_rgba(4,22,39,0.08),inset_0_1px_0_rgba(255,255,255,0.7)] sm:p-6" variants={fadeUp} transition={{ duration: 0.55, ease: "easeOut" }}>
+                        <motion.button
                             type="button"
                             onClick={handleGoogleLogin}
                             disabled={isGoogleLoading}
                             className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#e0e3e5] bg-white px-4 py-2.5 text-sm font-semibold text-[#191c1e] shadow-[0_4px_12px_rgba(4,22,39,0.04)] transition hover:-translate-y-0.5 hover:border-[#b4c5ff] hover:bg-[#f7f9fb] disabled:cursor-not-allowed disabled:opacity-70"
+                            whileHover={{ y: -2, scale: 1.01 }}
+                            whileTap={{ scale: 0.98 }}
                         >
                             <GoogleIcon />
                             {isGoogleLoading ? "Menghubungkan..." : "Login dengan Google"}
-                        </button>
+                        </motion.button>
 
                         <div className="my-4 flex items-center gap-3">
                             <div className="h-px flex-1 bg-[#e0e3e5]" />
@@ -137,14 +150,14 @@ export default function Login() {
                                     Lupa Password?
                                 </Link>
                             </div>
-                            <button type="submit" className="w-full mt-4 rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:-translate-y-0.5 hover:bg-[#1a2b3c] hover:cursor-pointer">Login</button>
+                            <motion.button type="submit" className="w-full mt-4 rounded-lg bg-[#041627] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_rgba(4,22,39,0.14)] transition hover:bg-[#1a2b3c] hover:cursor-pointer" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>Login</motion.button>
                         </form>
                         {errorMessage ? (
-                            <div className="flex  justify-center">
+                            <motion.div className="flex  justify-center" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
                                 <p className="mb-4 text-center mt-4 w-fit  rounded-lg border border-[#ffdad6] bg-[#fff5f3] px-3 py-2 text-sm font-medium text-[#93000a]">
                                     {errorMessage}
                                 </p>
-                            </div>
+                            </motion.div>
                         ) : null}
                         <p className="mt-4 text-center text-sm text-[#6b7280]">
                             Belum punya akun?{" "}
@@ -152,8 +165,8 @@ export default function Login() {
                                 Daftar
                             </Link>
                         </p>
-                    </div>
-                </div>
+                    </motion.div>
+                </motion.div>
             </section>
         </main>
     )
