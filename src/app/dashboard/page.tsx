@@ -1,6 +1,6 @@
 "use client";
 
-import { getDashboardData } from "@/services/dashboard/dashboard";
+import { getDashboardData, updateDashboardBudget } from "@/services/dashboard/dashboard";
 import { differenceInDays } from "date-fns";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -12,15 +12,23 @@ type DashboardData = {
         full_name: string | null;
     } | null;
     budget: {
+        id: string;
         total_money: number;
         saving_target: number;
         start_date: string;
         end_date: string;
     } | null;
     expenses: {
+        id: string;
         name: string;
         amount: number;
     }[];
+};
+
+type EditExpense = {
+    localId: number;
+    name: string;
+    amount: string;
 };
 
 const fadeUp = {
@@ -32,7 +40,15 @@ const fadeUp = {
 export default function Dashboard() {
     const [data, setData] = useState<DashboardData | null>(null);
     const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
     const [motionReady, setMotionReady] = useState(false);
+    const [isEditOpen, setIsEditOpen] = useState(false);
+    const [isSavingEdit, setIsSavingEdit] = useState(false);
+    const [editTotalMoney, setEditTotalMoney] = useState("");
+    const [editSavingTarget, setEditSavingTarget] = useState("");
+    const [editStartDate, setEditStartDate] = useState("");
+    const [editEndDate, setEditEndDate] = useState("");
+    const [editExpenses, setEditExpenses] = useState<EditExpense[]>([]);
 
     const totalExpenses = data?.expenses.reduce((total, expense) => total + expense.amount, 0) || 0;
     const savingTarget = data?.budget?.saving_target || 0;
@@ -44,16 +60,20 @@ export default function Dashboard() {
     const dailyLimit = Math.max(0, Math.floor(remainingMoney / Math.max(1, remainingDays || totalDays) / 1000) * 1000);
     const topExpenses = data?.expenses.slice(0, 3) || [];
     
-    useEffect(() => {
-        async function dataDashboard(){
-            try {
-                const dashboardData = await getDashboardData();
-                setData(dashboardData);
-            } catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : "Gagal memuat dashboard.");
-            }
+    async function loadDashboard() {
+        try {
+            const dashboardData = await getDashboardData();
+            setData(dashboardData);
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : "Gagal memuat dashboard.");
         }
-        dataDashboard();
+    }
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            void loadDashboard();
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, []);
 
     useEffect(() => {
@@ -89,6 +109,88 @@ export default function Dashboard() {
         }] : []),
     ];
 
+    function openEditModal() {
+        if (!data?.budget) {
+            setErrorMessage("Budget belum tersedia untuk diedit.");
+            return;
+        }
+
+        setEditTotalMoney(String(data.budget.total_money || ""));
+        setEditSavingTarget(String(data.budget.saving_target || 0));
+        setEditStartDate(data.budget.start_date || "");
+        setEditEndDate(data.budget.end_date || "");
+        setEditExpenses(
+            data.expenses.map((expense, index) => ({
+                localId: Date.now() + index,
+                name: expense.name,
+                amount: String(expense.amount),
+            }))
+        );
+        setIsEditOpen(true);
+    }
+
+    function addEditExpense() {
+        setEditExpenses((current) => [
+            ...current,
+            {
+                localId: Date.now(),
+                name: "",
+                amount: "",
+            },
+        ]);
+    }
+
+    function updateEditExpense(localId: number, field: "name" | "amount", value: string) {
+        setEditExpenses((current) => current.map((expense) => (
+            expense.localId === localId ? { ...expense, [field]: value } : expense
+        )));
+    }
+
+    function removeEditExpense(localId: number) {
+        setEditExpenses((current) => current.filter((expense) => expense.localId !== localId));
+    }
+
+    async function handleSaveEdit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setErrorMessage("");
+        setSuccessMessage("");
+
+        if (!data?.budget) {
+            setErrorMessage("Budget belum tersedia untuk diedit.");
+            return;
+        }
+
+        const totalMoney = Number(editTotalMoney);
+        const saving = Number(editSavingTarget || 0);
+
+        if (!totalMoney || !editStartDate || !editEndDate) {
+            setErrorMessage("Total uang, tanggal mulai, dan tanggal selesai harus diisi.");
+            return;
+        }
+
+        try {
+            setIsSavingEdit(true);
+            await updateDashboardBudget({
+                budget_id: data.budget.id,
+                total_money: totalMoney,
+                saving_target: saving,
+                start_date: editStartDate,
+                end_date: editEndDate,
+                expenses: editExpenses.map((expense) => ({
+                    name: expense.name,
+                    amount: Number(expense.amount || 0),
+                })),
+            });
+            setSuccessMessage("Budget berhasil diperbarui.");
+            setIsEditOpen(false);
+            await loadDashboard();
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : "Gagal menyimpan perubahan budget.");
+        } finally {
+            setIsSavingEdit(false);
+        }
+    }
+
     return (
         <main className="min-h-screen bg-[#f7f9fb] text-[#191c1e]">
             <Header />
@@ -100,9 +202,19 @@ export default function Dashboard() {
                         {errorMessage}
                     </motion.p>
                 ) : null}
+                {successMessage ? (
+                    <motion.p {...fadeUp} animate={motionReady ? fadeUp.animate : { y: 14, scale: 0.98 }} className="mb-4 rounded-2xl border border-[#b8e6c9] bg-[#effcf4] px-4 py-3 text-sm font-semibold text-[#126b35] shadow-sm lg:col-span-2 lg:mb-0">
+                        {successMessage}
+                    </motion.p>
+                ) : null}
 
                 <motion.div {...fadeUp} animate={motionReady ? fadeUp.animate : { y: 22, scale: 0.98 }} transition={{ ...fadeUp.transition, delay: 0.05 }} className="rounded-[26px] border border-white bg-white p-5 shadow-[0_16px_34px_rgba(4,22,39,0.08)] lg:min-h-[242px] lg:p-7">
-                    <p className="text-[11px] font-medium text-[#74777d] lg:text-sm">Sisa Uang</p>
+                    <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-medium text-[#74777d] lg:text-sm">Sisa Uang</p>
+                        <button type="button" onClick={openEditModal} className="rounded-full bg-[#eef3ff] px-3 py-1 text-[11px] font-extrabold text-[#0051d5] transition hover:bg-[#dbe1ff]">
+                            Edit
+                        </button>
+                    </div>
                     <div className="mt-1 flex items-end gap-2">
                         <span className="pb-1 text-xl font-extrabold text-[#8ab0f4] lg:text-3xl">Rp</span>
                         <motion.p className="text-[34px] font-black leading-none tracking-[-0.01em] text-[#0051d5] lg:text-6xl" initial={false} animate={{ x: 0 }} transition={{ duration: 0.45, delay: 0.28 }}>
@@ -152,6 +264,9 @@ export default function Dashboard() {
                             <Link href="/dashboard/create/tabungan" className="mt-1 inline-flex text-[13px] font-extrabold text-[#041627]">
                                 Sesuaikan Target -&gt;
                             </Link>
+                            <button type="button" onClick={openEditModal} className="ml-3 mt-1 inline-flex text-[13px] font-extrabold text-[#0051d5]">
+                                Edit
+                            </button>
                         </div>
                     </div>
                 </motion.div>
@@ -170,9 +285,7 @@ export default function Dashboard() {
                 <motion.section {...fadeUp} animate={motionReady ? fadeUp.animate : { y: 22, scale: 0.98 }} transition={{ ...fadeUp.transition, delay: 0.33 }} className="mt-5 lg:col-span-2 lg:mt-0">
                     <div className="mb-3 flex items-center justify-between">
                         <h2 className="text-xl font-black tracking-[-0.01em] text-[#041627] lg:text-2xl">Pengeluaran Tetap</h2>
-                        <Link href="/dashboard/create/pengeluaran" className="text-[12px] font-extrabold text-[#0051d5]">
-                            Lihat Semua
-                        </Link>
+                        <button type="button" onClick={openEditModal} className="text-[12px] font-extrabold text-[#0051d5]">Edit Semua</button>
                     </div>
                     <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-4">
                         {fixedItems.length ? fixedItems.map((expense) => (
@@ -196,6 +309,72 @@ export default function Dashboard() {
                     </div>
                 </motion.section>
             </motion.section>
+            {isEditOpen ? (
+                <div className="fixed inset-0 z-40 grid place-items-end bg-[#041627]/35 px-3 py-4 backdrop-blur-sm lg:place-items-center">
+                    <motion.form onSubmit={handleSaveEdit} initial={{ y: 24, scale: 0.98 }} animate={{ y: 0, scale: 1 }} className="scrollbar-hidden max-h-[92vh] w-full max-w-[430px] overflow-y-auto rounded-[26px] bg-white p-5 shadow-[0_24px_60px_rgba(4,22,39,0.22)] lg:max-w-[620px] lg:p-6">
+                        <div className="mb-5 flex items-start justify-between gap-4">
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0051d5]">Edit budget</p>
+                                <h2 className="mt-1 text-2xl font-black text-[#041627]">Perbaiki Data Budget</h2>
+                                <p className="mt-1 text-sm font-medium text-[#74777d]">Ubah total uang, tanggal, target tabungan, atau pengeluaran tetap.</p>
+                            </div>
+                            <button type="button" onClick={() => setIsEditOpen(false)} className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f0f4f9] text-xl font-bold text-[#041627]">x</button>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div>
+                                <label htmlFor="edit-total-money" className="text-sm font-bold text-[#041627]">Total Uang</label>
+                                <div className="mt-2 flex items-center rounded-2xl border border-[#b4c5ff] bg-[#f7f9fb] px-4 py-3 focus-within:border-[#316bf3] focus-within:ring-2 focus-within:ring-[#dbe1ff]">
+                                    <span className="mr-2 text-xs font-black text-[#0051d5]">Rp</span>
+                                    <input id="edit-total-money" type="number" value={editTotalMoney} onChange={(event) => setEditTotalMoney(event.target.value)} className="w-full bg-transparent text-lg font-black outline-none" />
+                                </div>
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label htmlFor="edit-start-date" className="text-sm font-bold text-[#041627]">Mulai</label>
+                                    <input id="edit-start-date" type="date" value={editStartDate} onChange={(event) => setEditStartDate(event.target.value)} className="mt-2 w-full rounded-2xl border border-[#e0e3e5] bg-[#f7f9fb] px-4 py-3 text-sm font-semibold outline-none focus:border-[#316bf3] focus:ring-2 focus:ring-[#dbe1ff]" />
+                                </div>
+                                <div>
+                                    <label htmlFor="edit-end-date" className="text-sm font-bold text-[#041627]">Sampai</label>
+                                    <input id="edit-end-date" type="date" value={editEndDate} onChange={(event) => setEditEndDate(event.target.value)} className="mt-2 w-full rounded-2xl border border-[#e0e3e5] bg-[#f7f9fb] px-4 py-3 text-sm font-semibold outline-none focus:border-[#316bf3] focus:ring-2 focus:ring-[#dbe1ff]" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label htmlFor="edit-saving" className="text-sm font-bold text-[#041627]">Target Tabungan</label>
+                                <div className="mt-2 flex items-center rounded-2xl border border-[#e0e3e5] bg-[#f7f9fb] px-4 py-3 focus-within:border-[#316bf3] focus-within:ring-2 focus-within:ring-[#dbe1ff]">
+                                    <span className="mr-2 text-xs font-black text-[#0051d5]">Rp</span>
+                                    <input id="edit-saving" type="number" value={editSavingTarget} onChange={(event) => setEditSavingTarget(event.target.value)} className="w-full bg-transparent text-sm font-bold outline-none" />
+                                </div>
+                            </div>
+
+                            <div className="rounded-2xl border border-[#edf1f7] bg-[#f7f9fb] p-4">
+                                <div className="mb-3 flex items-center justify-between">
+                                    <p className="text-sm font-black text-[#041627]">Pengeluaran Tetap</p>
+                                    <button type="button" onClick={addEditExpense} className="rounded-full bg-[#dbe1ff] px-3 py-1.5 text-xs font-extrabold text-[#0051d5]">Tambah</button>
+                                </div>
+                                <div className="space-y-3">
+                                    {editExpenses.map((expense) => (
+                                        <div key={expense.localId} className="grid gap-2 rounded-2xl bg-white p-3 shadow-sm sm:grid-cols-[1fr_150px_auto]">
+                                            <input value={expense.name} onChange={(event) => updateEditExpense(expense.localId, "name", event.target.value)} placeholder="Nama pengeluaran" className="rounded-xl border border-[#e0e3e5] bg-[#f7f9fb] px-3 py-2 text-sm font-semibold outline-none focus:border-[#316bf3]" />
+                                            <input type="number" value={expense.amount} onChange={(event) => updateEditExpense(expense.localId, "amount", event.target.value)} placeholder="Nominal" className="rounded-xl border border-[#e0e3e5] bg-[#f7f9fb] px-3 py-2 text-sm font-semibold outline-none focus:border-[#316bf3]" />
+                                            <button type="button" onClick={() => removeEditExpense(expense.localId)} className="rounded-xl px-3 py-2 text-xs font-bold text-[#93000a] hover:bg-[#ffdad6]">Hapus</button>
+                                        </div>
+                                    ))}
+                                    {editExpenses.length === 0 ? (
+                                        <p className="rounded-2xl border border-dashed border-[#b4c5ff] bg-white p-4 text-center text-sm font-semibold text-[#74777d]">Belum ada pengeluaran tetap.</p>
+                                    ) : null}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" disabled={isSavingEdit} className="mt-6 w-full rounded-2xl bg-[#041627] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_rgba(4,22,39,0.18)] disabled:opacity-60">
+                            {isSavingEdit ? "Menyimpan..." : "Simpan Perubahan"}
+                        </button>
+                    </motion.form>
+                </div>
+            ) : null}
             <motion.nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8edf5] bg-white/95 px-6 py-2.5 backdrop-blur lg:bottom-6 lg:mx-auto lg:w-[520px] lg:rounded-full lg:border lg:shadow-[0_18px_42px_rgba(4,22,39,0.12)]" initial={false} animate={motionReady ? { y: 0 } : { y: 64 }} transition={{ duration: 0.45, ease: "easeOut", delay: 0.45 }}>
                 <div className="mx-auto grid max-w-[430px] grid-cols-3 lg:max-w-none">
                     <BottomNavItem active href="/dashboard" icon="grid" label="Dashboard" />

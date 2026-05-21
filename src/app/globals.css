@@ -33,3 +33,18 @@ body {
 * {
   box-sizing: border-box;
 }
+
+input:not([type="checkbox"]),
+textarea,
+select {
+  font-size: 16px !important;
+}
+
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
