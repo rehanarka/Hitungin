@@ -22,22 +22,61 @@ export async function ensureOAuthProfile() {
         throw new Error("User tidak ditemukan setelah login Google.");
     }
 
-    const { error } = await supabase
+    const profilePayload = {
+        id: user.id,
+        full_name: user.user_metadata?.full_name || user.user_metadata?.name || null,
+        username: user.email?.split("@")[0] || null,
+        updated_at: new Date().toISOString(),
+    };
+
+    const { data: existingProfile } = await supabase
         .from("profiles")
-        .upsert({
-            id: user.id,
-            full_name: user.user_metadata?.full_name || user.user_metadata?.name || null,
-            username: user.email?.split("@")[0] || null,
-            updated_at: new Date().toISOString(),
-        }, {
-            onConflict: "id",
-        });
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    const profileQuery = existingProfile
+        ? supabase
+            .from("profiles")
+            .update({
+                full_name: profilePayload.full_name,
+                username: profilePayload.username,
+                updated_at: profilePayload.updated_at,
+            })
+            .eq("id", user.id)
+        : supabase
+            .from("profiles")
+            .insert(profilePayload);
+
+    const { error } = await profileQuery;
 
     if (error) {
-        throw new Error(`Login berhasil, tapi profil gagal disiapkan: ${error.message}`);
+        console.warn("Profil OAuth belum bisa disiapkan:", error.message);
     }
 
     return user;
+}
+
+export async function createMissingCurrentProfile() {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+        throw new Error("User tidak ditemukan.");
+    }
+
+    const { error } = await supabase
+        .from("profiles")
+        .insert({
+            id: user.id,
+            full_name: user.user_metadata?.full_name || user.user_metadata?.name || null,
+            username: user.email?.split("@")[0] || null,
+            avatar_url: null,
+        });
+
+    if (error) {
+        throw new Error(`Gagal membuat profil: ${error.message}`);
+    }
 }
 
 export async function sendResetPasswordEmail(email: string) {
