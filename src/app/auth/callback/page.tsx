@@ -29,9 +29,23 @@ function AuthCallbackContent() {
                 const type = searchParams.get("type");
 
                 if (code) {
-                    const { error } = await supabase.auth.exchangeCodeForSession(code);
-                    if (error) {
-                        throw new Error(error.message);
+                    await new Promise((resolve) => window.setTimeout(resolve, 300));
+
+                    const { data: sessionData } = await supabase.auth.getSession();
+
+                    if (!sessionData.session) {
+                        const { error } = await supabase.auth.exchangeCodeForSession(code);
+                        if (error) {
+                            const { data: fallbackSession } = await supabase.auth.getSession();
+
+                            if (!fallbackSession.session) {
+                                throw new Error(
+                                    error.message.includes("code verifier")
+                                        ? "Sesi login Google tidak ditemukan. Coba login ulang dari browser yang sama."
+                                        : error.message
+                                );
+                            }
+                        }
                     }
                 }
 
