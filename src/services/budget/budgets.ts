@@ -27,6 +27,27 @@ export async function hasBudget(userId: string) {
     return Boolean(data && data.length > 0);
 }
 
+export async function getActiveBudget(userId: string) {
+    const supabase = createClient();
+    const { data, error } = await supabase
+        .from("budgets")
+        .select(`
+            *,
+            budget_expenses (*),
+            transactions (*)
+        `)
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error(`Gagal mengambil data dashboard: ${error.message}`);
+    }
+
+    return data;
+}
+
 export async function createBudget(userId: string, payload: CreateBudgetPayload) {
     const supabase = createClient();
 
@@ -71,4 +92,13 @@ export async function createBudget(userId: string, payload: CreateBudgetPayload)
         .eq("id", userId);
 
     return budget;
+}
+
+export async function totalExpenses(budgetId: string) {
+    const supabase = createClient();
+    const {data, error} = await supabase.from("budget_expenses").select("amount").eq("budget_id", budgetId);
+    if (error){
+        throw new Error("Gagal menghitung total pengeluaran. Pastikan koneksi internet stabil.");
+    }
+    return data?.reduce((total, expense) => total + expense.amount, 0) || 0;
 }

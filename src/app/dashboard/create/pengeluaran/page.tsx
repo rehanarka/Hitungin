@@ -1,7 +1,6 @@
 "use client";
 
 import { createClient } from "@/app/lib/supabase/client";
-import { hasBudget } from "@/services/budget/budgets";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,21 +21,16 @@ export default function PengeluaranPage() {
     const totalExpense = expenses.reduce((total, expense) => total + expense.amount, 0);
 
     useEffect(() => {
-        async function redirectIfBudgetExists() {
+        async function redirectIfNotLoggedIn() {
             const supabase = createClient();
             const { data: { user } } = await supabase.auth.getUser();
 
             if (!user) {
                 router.push("/auth/login");
-                return;
-            }
-
-            if (await hasBudget(user.id)) {
-                router.push("/dashboard");
             }
         }
 
-        redirectIfBudgetExists();
+        redirectIfNotLoggedIn();
     }, [router]);
 
     useEffect(() => {

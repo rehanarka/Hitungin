@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/app/lib/supabase/client";
-import { createBudget, hasBudget } from "@/services/budget/budgets";
+import { createBudget } from "@/services/budget/budgets";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,21 +13,16 @@ export default function TabunganPage() {
     const router = useRouter();
 
     useEffect(() => {
-        async function redirectIfBudgetExists() {
+        async function redirectIfNotLoggedIn() {
             const supabase = createClient();
             const { data: { user } } = await supabase.auth.getUser();
 
             if (!user) {
                 router.push("/auth/login");
-                return;
-            }
-
-            if (await hasBudget(user.id)) {
-                router.push("/dashboard");
             }
         }
 
-        redirectIfBudgetExists();
+        redirectIfNotLoggedIn();
     }, [router]);
 
     useEffect(() => {
