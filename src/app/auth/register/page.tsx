@@ -1,5 +1,6 @@
 "use client";
 import { register } from "@/services/auth/register";
+import { loginWithGoogle } from "@/services/auth/oauth";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { FormEvent, KeyboardEvent, useState } from "react";
@@ -39,6 +40,7 @@ export default function Register() {
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
     const [isConfirmPassword, setIsConfirmPassword] = useState("");
+    const [isGoogleLoading, setIsGoogleLoading] = useState(false);
     
     async function handleRegister(event?: FormEvent<HTMLFormElement>) {
         event?.preventDefault();
@@ -71,6 +73,18 @@ export default function Register() {
             void handleRegister();
         }
     }
+
+    async function handleGoogleRegister() {
+        try {
+            setIsGoogleLoading(true);
+            setErrorMessage("");
+            setSuccessMessage("");
+            await loginWithGoogle();
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : "Daftar Google gagal.");
+            setIsGoogleLoading(false);
+        }
+    }
     return (
         <main className="min-h-screen overflow-hidden bg-[#f7f9fb] text-[#191c1e]">
             <div className="absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(circle_at_82%_18%,rgba(49,107,243,0.18),transparent_32%),linear-gradient(180deg,#ffffff_0%,#f7f9fb_78%)]" />
@@ -89,12 +103,14 @@ export default function Register() {
                 <motion.div className="mt-6 rounded-2xl border border-[#b4c5ff] bg-white p-5 shadow-[0_18px_42px_rgba(4,22,39,0.08),inset_0_1px_0_rgba(255,255,255,0.7)] sm:p-6" variants={fadeUp} transition={{ duration: 0.55, ease: "easeOut" }}>
                     <motion.button
                         type="button"
+                        onClick={handleGoogleRegister}
+                        disabled={isGoogleLoading}
                         className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#e0e3e5] bg-white px-4 py-2.5 text-sm font-semibold text-[#191c1e] shadow-[0_4px_12px_rgba(4,22,39,0.04)] transition hover:-translate-y-0.5 hover:border-[#b4c5ff] hover:bg-[#f7f9fb]"
                         whileHover={{ y: -2, scale: 1.01 }}
                         whileTap={{ scale: 0.98 }}
                     >
                         <GoogleIcon />
-                        Daftar dengan Google
+                        {isGoogleLoading ? "Menghubungkan..." : "Daftar dengan Google"}
                     </motion.button>
 
                     <div className="my-4 flex items-center gap-3">

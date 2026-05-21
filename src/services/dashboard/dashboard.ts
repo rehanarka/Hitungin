@@ -30,6 +30,7 @@ export async function getDashboardData() {
             profile: profileResult.data,
             budget: null,
             expenses: [],
+            transactions: [],
         };
     }
 
@@ -43,10 +44,20 @@ export async function getDashboardData() {
         throw new Error("Gagal mengambil data pengeluaran.");
     }
 
+    const transactionsResult = await supabase
+        .from("transactions")
+        .select("amount")
+        .eq("budget_id", budgetResult.data.id);
+
+    if (transactionsResult.error) {
+        throw new Error("Gagal mengambil data transaksi.");
+    }
+
     return {
         profile: profileResult.data,
         budget: budgetResult.data,
         expenses: budgetExpenses.data || [],
+        transactions: transactionsResult.data || [],
     };
 }
 

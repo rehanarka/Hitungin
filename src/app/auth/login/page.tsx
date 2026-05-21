@@ -1,12 +1,13 @@
 "use client";
 
-import { createClient } from "@/app/lib/supabase/client";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { FormEvent, KeyboardEvent, useState } from "react";
 import { login } from "@/services/auth/login";
 import { useRouter } from "next/navigation";
 import { getBudgets } from "@/services/budget/budgets";
+import { createClient } from "@/app/lib/supabase/client";
+import { loginWithGoogle } from "@/services/auth/oauth";
 
 function GoogleIcon() {
     return (
@@ -83,19 +84,12 @@ export default function Login() {
     }
     
     async function handleGoogleLogin() {
-        setIsGoogleLoading(true);
-        setErrorMessage("");
-
-        const supabase = createClient();
-        const { error } = await supabase.auth.signInWithOAuth({
-            provider: "google",
-            options: {
-                redirectTo: `${window.location.origin}/auth/login`,
-            },
-        });
-
-        if (error) {
-            setErrorMessage("Login Google gagal. Cek konfigurasi provider Google di Supabase.");
+        try {
+            setIsGoogleLoading(true);
+            setErrorMessage("");
+            await loginWithGoogle();
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : "Login Google gagal.");
             setIsGoogleLoading(false);
         }
     }
@@ -146,7 +140,7 @@ export default function Login() {
                                     <input type="checkbox" />
                                     <span className="text-[#6b7280] text-sm">Ingat saya</span>
                                 </div>
-                                <Link href="/forgot-password" className=" text-sm text-blue-500 hover:underline">
+                                <Link href="/auth/forgot-password" className=" text-sm text-blue-500 hover:underline">
                                     Lupa Password?
                                 </Link>
                             </div>

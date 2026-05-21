@@ -175,3 +175,38 @@ export async function addTransaction(payload: AddTransactionPayload) {
         throw new Error(`Gagal menambah transaksi: ${error.message}`);
     }
 }
+
+export async function deleteTransaction(transactionId: string) {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+        throw new Error("User tidak ditemukan. Silakan login kembali.");
+    }
+
+    const budgetResult = await supabase
+        .from("budgets")
+        .select("id")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (budgetResult.error) {
+        throw new Error("Gagal mengambil budget aktif.");
+    }
+
+    if (!budgetResult.data) {
+        throw new Error("Budget aktif tidak ditemukan.");
+    }
+
+    const { error } = await supabase
+        .from("transactions")
+        .delete()
+        .eq("id", transactionId)
+        .eq("budget_id", budgetResult.data.id);
+
+    if (error) {
+        throw new Error(`Gagal menghapus transaksi: ${error.message}`);
+    }
+}

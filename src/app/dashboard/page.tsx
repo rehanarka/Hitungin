@@ -23,6 +23,9 @@ type DashboardData = {
         name: string;
         amount: number;
     }[];
+    transactions: {
+        amount: number;
+    }[];
 };
 
 type EditExpense = {
@@ -51,8 +54,9 @@ export default function Dashboard() {
     const [editExpenses, setEditExpenses] = useState<EditExpense[]>([]);
 
     const totalExpenses = data?.expenses.reduce((total, expense) => total + expense.amount, 0) || 0;
+    const totalTransactions = data?.transactions.reduce((total, transaction) => total + transaction.amount, 0) || 0;
     const savingTarget = data?.budget?.saving_target || 0;
-    const remainingMoney = data?.budget ? data.budget.total_money - totalExpenses - savingTarget : 0;
+    const remainingMoney = data?.budget ? data.budget.total_money - totalExpenses - savingTarget - totalTransactions : 0;
     const totalDays = data?.budget ? Math.max(1, differenceInDays(new Date(data.budget.end_date), new Date(data.budget.start_date)) + 1) : 1;
     const remainingDays = data?.budget ? Math.max(0, differenceInDays(new Date(data.budget.end_date), new Date())) : 0;
     const elapsedDays = data?.budget ? Math.min(totalDays, Math.max(0, totalDays - remainingDays)) : 0;
@@ -379,7 +383,7 @@ export default function Dashboard() {
                 <div className="mx-auto grid max-w-[430px] grid-cols-3 lg:max-w-none">
                     <BottomNavItem active href="/dashboard" icon="grid" label="Dashboard" />
                     <BottomNavItem href="/dashboard/tracker" icon="receipt" label="Tracker" />
-                    <BottomNavItem href="/dashboard/profile" icon="user" label="Profile" />
+                    <BottomNavItem href="/dashboard/analysis" icon="user" label="Analysis" />
                 </div>
             </motion.nav>
         </main>

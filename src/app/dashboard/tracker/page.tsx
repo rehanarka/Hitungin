@@ -1,7 +1,7 @@
 "use client";
 
 import Header from "@/app/components/header";
-import { addTransaction, getTrackerData } from "@/services/tracker/tracker";
+import { addTransaction, deleteTransaction, getTrackerData } from "@/services/tracker/tracker";
 import { differenceInDays } from "date-fns";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -43,6 +43,7 @@ export default function TrackerPage() {
     const [motionReady, setMotionReady] = useState(false);
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [deletingId, setDeletingId] = useState("");
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState("");
     const [amount, setAmount] = useState("");
@@ -140,6 +141,22 @@ export default function TrackerPage() {
         }
     }
 
+    async function handleDeleteTransaction(transactionId: string) {
+        setErrorMessage("");
+        setSuccessMessage("");
+
+        try {
+            setDeletingId(transactionId);
+            await deleteTransaction(transactionId);
+            setSuccessMessage("Transaksi berhasil dihapus.");
+            await loadTracker();
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : "Gagal menghapus transaksi.");
+        } finally {
+            setDeletingId("");
+        }
+    }
+
     return (
         <main className="min-h-screen bg-[#f7f9fb] text-[#191c1e]">
             <Header />
@@ -183,7 +200,7 @@ export default function TrackerPage() {
                     </div>
                     <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
                         {transactions.length ? transactions.map((transaction) => (
-                            <motion.div key={transaction.id} whileHover={{ y: -2 }} className="flex items-center justify-between rounded-[18px] bg-white p-3.5 shadow-[0_10px_24px_rgba(4,22,39,0.06)] ring-1 ring-[#edf1f7] lg:min-h-[88px]">
+                            <motion.div key={transaction.id} whileHover={{ y: -2 }} className="flex items-center justify-between gap-3 rounded-[18px] bg-white p-3.5 shadow-[0_10px_24px_rgba(4,22,39,0.06)] ring-1 ring-[#edf1f7] lg:min-h-[88px]">
                                 <div className="flex min-w-0 items-center gap-3">
                                     <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#d9f4ff] text-[#0051d5]">
                                         <Icon name={getCategoryIcon(transaction.category)} />
@@ -195,7 +212,17 @@ export default function TrackerPage() {
                                         </p>
                                     </div>
                                 </div>
-                                <p className="shrink-0 text-[13px] font-bold text-[#041627]">-Rp{formatRupiah(transaction.amount)}</p>
+                                <div className="flex shrink-0 items-center gap-2">
+                                    <p className="text-[13px] font-bold text-[#041627]">-Rp{formatRupiah(transaction.amount)}</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDeleteTransaction(transaction.id)}
+                                        disabled={deletingId === transaction.id}
+                                        className="rounded-lg px-2 py-1 text-[11px] font-bold text-[#93000a] transition hover:bg-[#ffdad6] disabled:opacity-60"
+                                    >
+                                        {deletingId === transaction.id ? "..." : "Hapus"}
+                                    </button>
+                                </div>
                             </motion.div>
                         )) : (
                             <div className="rounded-[18px] bg-white p-4 text-sm font-semibold text-[#74777d] shadow-sm ring-1 ring-[#edf1f7] lg:col-span-2">
@@ -281,7 +308,7 @@ export default function TrackerPage() {
                 <div className="mx-auto grid max-w-[430px] grid-cols-3 lg:max-w-none">
                     <BottomNavItem href="/dashboard" icon="grid" label="Dashboard" />
                     <BottomNavItem active href="/dashboard/tracker" icon="receipt" label="Tracker" />
-                    <BottomNavItem href="/dashboard/profile" icon="user" label="Profile" />
+                    <BottomNavItem href="/dashboard/analysis" icon="user" label="Analysis" />
                 </div>
             </nav>
         </main>

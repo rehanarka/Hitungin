@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { createClient } from "../lib/supabase/client";
@@ -24,9 +25,9 @@ export default function Header() {
                     <span className="grid size-5 place-items-center rounded-md bg-[#0051d5] text-[11px] font-black text-white shadow-[0_8px_18px_rgba(0,81,213,0.22)] lg:size-7 lg:rounded-lg lg:text-sm">H</span>
                     <span className="text-[17px] font-extrabold tracking-[-0.01em] text-[#041627] lg:text-xl">Hitungin</span>
                 </div>
-                <div className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-[#d9f5eb] to-[#7fcdb4] text-sm font-black text-white shadow-[0_10px_24px_rgba(4,22,39,0.12)] ring-4 ring-white lg:size-12">
+                <Link href="/dashboard/profile" aria-label="Buka profil" className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-[#d9f5eb] to-[#7fcdb4] text-sm font-black text-white shadow-[0_10px_24px_rgba(4,22,39,0.12)] ring-4 ring-white transition hover:scale-105 lg:size-12">
                     H
-                </div>
+                </Link>
             </div>
         </nav>
     )
