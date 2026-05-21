@@ -169,7 +169,7 @@ export default function Home() {
             >
               <motion.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
                 <Link
-                  href="/register"
+                  href="/auth/login"
                   className="inline-flex w-full items-center justify-center rounded-xl bg-[#041627] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(4,22,39,0.18)] transition hover:bg-[#1a2b3c] sm:w-auto"
                 >
                   Mulai Hitung
